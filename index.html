@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#102c38" />
+  <meta name="roofwise-build" content="2.7.0" />
+  <meta name="description" content="Estimate rooftop solar production, self-consumption, net-billing savings and long-term economics for homes in Saudi Arabia." />
+  <title>Roofwise | Saudi Rooftop Solar Feasibility</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/css/styles.v2.7.css" />
+  <script type="module" src="/js/app.v2.7.mjs"></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       HEADER: logo, language toggle, data badge, "How it works" link, PDF button
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">☀</span><span class="brand-name">roofwise<span class="brand-dot">.</span></span><span class="brand-sub">SAUDI SOLAR FEASIBILITY</span></div>
+    <nav class="mast-actions">
+      <div class="language-toggle" role="group" aria-label="Website language"><button type="button" id="langEn" class="active" lang="en" aria-pressed="true">English</button><button type="button" id="langAr" lang="ar" aria-pressed="false">العربية</button></div>
+      <span class="pill green"><span class="pulse"></span> Local weather library</span>
+      <a class="button subtle learn-link" href="/learn.html"><span aria-hidden="true">ⓘ</span> How it works</a>
+      <button id="printBtn" class="button subtle" type="button"><span aria-hidden="true">↧</span> Download PDF</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ═════════════════════════════════════════════════════════════════════
+         HERO: headline, intro text and house illustration
+         ═════════════════════════════════════════════════════════════════════ -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyeline"></span> SOLAR INVESTMENT INTELLIGENCE</div>
+        <h1>What if your roof<br/><em>paid for itself?</em></h1>
+        <p>Estimate your solar savings with an hourly Saudi weather model, realistic household demand and transparent long-term economics.</p>
+        <div class="hero-tags"><span>01&nbsp; Your electricity</span><span>02&nbsp; Your solar roof</span><span>03&nbsp; Your return</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun-halo"></div>
+        <div class="sun-disc"></div>
+        <svg viewBox="0 0 480 250" role="presentation">
+          <defs>
+            <linearGradient id="roofG" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#5f7a7d"/><stop offset="1" stop-color="#254851"/></linearGradient>
+            <linearGradient id="wallG" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff4e5"/><stop offset="1" stop-color="#d9d5c7"/></linearGradient>
+          </defs>
+          <path d="M65 131 225 45 413 133 413 226 65 226Z" fill="url(#wallG)"/>
+          <path d="M42 132 222 23 439 132 415 143 221 55 65 145Z" fill="url(#roofG)"/>
+          <path d="M226 56 387 124 339 151 174 84Z" fill="#0e384b" stroke="#b3dbdc" stroke-width="2"/>
+          <g stroke="#6db4bf" stroke-width="2" opacity=".9"><path d="M262 71 212 98M298 86 247 112M334 102 285 129M369 117 321 145"/><path d="M209 70 371 138M191 80 354 148"/></g>
+          <rect x="110" y="161" width="67" height="65" rx="4" fill="#c9decb"/>
+          <rect x="123" y="173" width="43" height="49" fill="#244d57"/>
+          <rect x="267" y="175" width="74" height="51" rx="3" fill="#456774"/>
+          <path d="M304 175V226M267 200H341" stroke="#d7f0e6" stroke-width="4"/>
+          <path d="M45 229H440" stroke="#6e8686" stroke-width="3"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- data-step="1" | "2" is switched by app.v2.7.mjs → goStep() -->
+    <div class="workspace" id="workspace" data-step="1">
+
+      <!-- ═══════════════════════════════════════════════════════════════════
+           SIDEBAR — STEP 1: city and monthly bills (minimum 3, up to 12)
+           (#monthFields is filled by app.v2.7.mjs → monthFields())
+           ═══════════════════════════════════════════════════════════════════ -->
+      <aside class="sidebar step-1" aria-label="Design inputs">
+        <div class="sidebar-title"><span class="smallcaps">DESIGN YOUR SYSTEM</span><span class="step-count">01 — 02</span></div>
+        <section class="input-section">
+          <div class="section-head"><span class="step-bubble">1</span><div><h2>Your home</h2><p>Where you live and how much you use</p></div></div>
+          <label class="field"><span>City</span><select id="city" aria-label="City" required><option value="">Loading cities…</option></select></label>
+          <div class="monthly-input-header"><div><strong>Your electricity bills</strong><span>Enter what you paid on at least 3 bills, starting with January.</span></div><span class="unit-chip">SAR</span></div>
+          <div id="monthFields" class="month-grid monthly-always-visible" role="group" aria-label="Monthly electricity bills in Saudi riyals"></div>
+          <div class="month-actions"><button type="button" id="addMonth" class="micro-action">+ Add month</button><button type="button" id="removeMonth" class="micro-action">− Remove last month</button><span id="monthCountNote" class="month-count-note"></span></div>
+          <label class="estimate-toggle" id="estimateRow"><input type="checkbox" id="estimateToggle" checked /><span>Estimate the remaining months for me (recommended)</span></label>
+          <p class="sample-hint">Sample values are prefilled. Replace them with what you actually paid.</p>
+          <div class="usage-summary"><div><span id="totalLabel">Your bills in total</span><strong id="annualConsumption">—</strong></div><div><span>Estimated annual peak</span><strong id="annualPeak">—</strong></div></div>
+          <div class="data-note"><span class="info-dot">i</span><span>Hourly demand follows the supplied summer/winter weekday and weekend curves. A/C is modeled as 75% of summer electricity use.</span></div>
+        </section>
+      </aside>
+
+      <!-- ═══════════════════════════════════════════════════════════════════
+           RESULTS COLUMN (everything below is updated by app.v2.7.mjs)
+           ═══════════════════════════════════════════════════════════════════ -->
+      <div class="results" id="results" aria-live="polite">
+
+        <!-- Status banner: loading / error / ready -->
+        <div id="status" class="status" role="status"><span class="status-spinner"></span><span>Preparing your solar analysis…</span></div>
+
+        <!-- Step indicator (both steps) -->
+        <nav class="stepper" aria-label="Steps"><button type="button" class="stepper-item" id="stepTab1"><span class="stepper-num">1</span><span>Your home & design</span></button><span class="stepper-line" aria-hidden="true"></span><button type="button" class="stepper-item" id="stepTab2"><span class="stepper-num">2</span><span>Your results</span></button></nav>
+
+        <!-- Step 2 top bar: back to inputs + note when fewer than 12 months are entered -->
+        <div class="step-actions step-2"><button type="button" id="backBtn" class="button subtle"><span class="back-arrow" aria-hidden="true">←</span> Edit inputs</button><div class="share-actions"><a id="shareWhatsapp" class="button whatsapp" href="https://wa.me/" target="_blank" rel="noopener">Share on WhatsApp</a><button type="button" id="copySummary" class="button subtle">Copy summary</button><button type="button" id="sharePdf" class="button subtle">Download PDF</button></div><p id="coverageNote" class="coverage-note" hidden></p></div>
+
+        <!-- ── STEP 1 (continued): solar design ───────────────────────────
+             data-mode="auto"   → price + goal cards; angle, direction and size are chosen for the user
+             data-mode="manual" → every slider is shown and set by the user
+             (switched by app.v2.7.mjs → setMode()) -->
+        <section class="visual-panel design-panel step-1" id="designPanel" data-mode="auto" aria-label="Solar design controls">
+          <div class="panel-heading design-panel-heading">
+            <div><span class="overline">SOLAR DESIGN</span><h2>Customize your solar system</h2><p>Enter your installer's price. We choose the best angle, direction and size for your city.</p></div>
+            <button type="button" id="resetBtn" class="button textonly">↺ Reset assumptions</button>
+          </div>
+          <!-- Automatic / manual switch -->
+          <div class="design-mode-row">
+            <div class="segmented mode-toggle" role="group" aria-label="Design mode"><button type="button" id="modeAuto" class="active">Automatic (recommended)</button><button type="button" id="modeManual">Manual</button></div>
+            <span class="design-mode-hint auto-only">Not sure? Keep it automatic.</span>
+            <span class="design-mode-hint manual-only">You set the size, tilt and direction yourself.</span>
+          </div>
+          <div class="design-panel-body">
+            <div class="design-main">
+              <!-- Goal cards (automatic mode; filled by renderGoals()) -->
+              <div class="goal-block auto-only">
+                <strong class="goal-title">What matters most to you?</strong>
+                <div id="goalCards" class="goal-cards" role="radiogroup" aria-label="Your goal"></div>
+                <p id="goalNote" class="goal-note" hidden></p>
+              </div>
+              <div class="design-control-grid">
+                <!-- Installer price per kWp (both modes) -->
+                <div class="design-control price-control">
+                  <div class="slider-field"><div class="slider-label"><label for="cost">Installer's price per kWp</label><strong id="costValue">2,000 SAR</strong></div><input id="cost" type="range" min="1000" max="3500" step="100" value="2000"/><div class="range-ends"><span>1,000 SAR</span><span>3,500 SAR</span></div><p class="control-hint">Use the price from your installer's quote. 2,000 SAR is a typical price.</p></div>
+                </div>
+                <!-- System size (% of annual peak demand) — manual only -->
+                <div class="design-control manual-only">
+                  <div class="slider-field"><div class="slider-label"><label for="pvShare">System size</label><strong id="pvShareValue">50% of annual peak</strong></div><input id="pvShare" type="range" min="10" max="150" step="5" value="50"/><div class="range-ends"><span>10%</span><span>150%</span></div><div class="capacity-note"><strong id="pvKwPreview">— kWp</strong><span>of your estimated <strong>annual peak</strong> demand</span></div></div>
+                </div>
+                <!-- Panel tilt (max is set per city by applyTiltDefault()) — manual only -->
+                <div class="design-control manual-only">
+                  <div class="slider-field"><div class="slider-label"><label for="tilt">Roof tilt</label><strong id="tiltValue">—</strong></div><input id="tilt" type="range" min="0" max="45" step="1" value="10"/><div class="range-ends"><span>Flat · 0°</span><span id="tiltMaxLabel">Steep</span></div><div class="quick-angle"><button id="angleSummer" type="button">Summer</button><button id="angleLat" type="button">Latitude</button><button id="angleWinter" type="button">Winter</button></div></div>
+                </div>
+                <!-- Panel direction (azimuth from south) — manual only -->
+                <div class="design-control manual-only">
+                  <div class="slider-field"><div class="slider-label"><label for="azimuth">Roof orientation</label><strong id="azimuthValue">0° · South</strong></div><input id="azimuth" type="range" min="-45" max="45" step="5" value="0"/><div class="range-ends"><span>SE · −45°</span><span>SW · +45°</span></div></div>
+                </div>
+              </div>
+              <!-- What the automatic design chose (filled by renderGoals()) -->
+              <p id="autoSummary" class="auto-summary auto-only"></p>
+            </div>
+            <div class="design-visual-column">
+              <!-- Live orientation preview (drawn by renderOrientation()) -->
+              <div class="orientation-preview-panel">
+                <div class="orientation-preview-head">
+                  <strong>Live array orientation preview</strong>
+                  <span>Shows the panel tilt and direction</span>
+                </div>
+                <div id="orientationPreview" class="orientation-preview" role="img" aria-label="Solar array orientation preview"></div>
+              </div>
+              <div class="small-summary"><div><span>Fixed shade loss</span><strong>3%</strong></div><div><span>Project life</span><strong>25 years</strong></div><div><span>Discount rate</span><strong>6.5%</strong></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 1 bottom bar: go to results -->
+        <div class="step-actions step-1 step-actions-end"><button type="button" id="nextBtn" class="button primary">Next: see results <span class="next-arrow" aria-hidden="true">→</span></button></div>
+
+        <!-- ── STEP 2: key result cards ─────────────────────────────────── -->
+        <section class="metrics step-2" aria-label="Project economics">
+          <article class="metric featured"><div class="metric-top"><span>Your profit after 25 years</span><span class="metric-icon">↗</span></div><div id="metricNpv" class="metric-value">—</div><p id="metricNpvSub">25-year discounted return</p></article>
+          <article class="metric"><div class="metric-top"><span>Pays for itself in</span><span class="metric-icon">◷</span></div><div id="metricPayback" class="metric-value">—</div><p>6.5% real discount rate</p></article>
+          <article class="metric"><div class="metric-top"><span>You save per year</span><span class="metric-icon">﷼</span></div><div id="metricSavings" class="metric-value">—</div><p>Year 1 · bill savings + exports</p></article>
+          <article class="metric"><div class="metric-top"><span>System size</span><span class="metric-icon">☀</span></div><div id="metricPv" class="metric-value">—</div><p id="metricPvSub">Grid-connected, no battery</p></article>
+          <article class="metric energy-kpi self-kpi"><div class="metric-top"><span>Solar used on-site</span><span class="metric-icon">⌂</span></div><div id="metricSelfKwh" class="metric-value">—</div><p id="metricSelfPercent">Share of solar production</p><div class="energy-kpi-track"><span id="metricSelfBar"></span></div></article>
+          <article class="metric energy-kpi export-kpi"><div class="metric-top"><span>Solar exported</span><span class="metric-icon">↗</span></div><div id="metricExportKwh" class="metric-value">—</div><p id="metricExportPercent">Share of solar production</p><div class="energy-kpi-track"><span id="metricExportBar"></span></div></article>
+        </section>
+
+        <!-- ── Hourly profiles: daily load curve + solar vs. demand ─────── -->
+        <section class="visual-panel chart-panel step-2">
+          <div class="panel-heading"><div><span class="overline">HOURLY ENERGY PROFILE</span><h2>Your home's daily load curve</h2><p>Reference summer and winter demand shapes, scaled to your monthly bills</p></div><div class="segmented" role="group" aria-label="Season"><button id="summerTab" class="active" type="button">Summer</button><button id="winterTab" type="button">Winter</button></div></div>
+          <div class="chart-key"><span><i class="swatch c-weekday"></i>Weekday demand</span><span><i class="swatch c-weekend"></i>Weekend demand</span></div>
+          <div id="dailyChart" class="svg-chart" role="img" aria-label="Typical residential weekday and weekend demand curves, with a detailed peak-to-valley scale"></div>
+          <div id="dayStats" class="under-chart"></div>
+          <div class="chart-section-divider"></div>
+          <div class="panel-heading mini-panel-heading"><div><h3>Hourly solar production vs. demand</h3><p>Same 0 kW baseline for a fair visual comparison</p></div></div>
+          <div class="chart-key"><span><i class="swatch c-load"></i>Weekday demand</span><span><i class="swatch c-pv"></i>PV output</span></div>
+          <div id="pvDayChart" class="svg-chart medium" role="img" aria-label="Typical home electricity demand and PV output by hour"></div>
+          <div id="pvDayStats" class="under-chart"></div>
+        </section>
+
+        <!-- ── Annual energy balance + investment snapshot ──────────────── -->
+        <section class="split-panels step-2">
+          <article class="visual-panel">
+            <div class="panel-heading"><div><span class="overline">PRODUCTION & CONSUMPTION</span><h2>Annual energy balance</h2><p>Monthly solar energy used or exported</p></div></div>
+            <div class="chart-key"><span><i class="swatch c-use"></i>Self-consumed</span><span><i class="swatch c-export"></i>Exported</span><span><i class="swatch c-grid"></i>Imported</span></div>
+            <div id="monthlyChart" class="svg-chart medium" role="img" aria-label="Monthly solar production, self-consumption, exports and grid imports"></div>
+          </article>
+          <article class="visual-panel money-panel">
+            <div class="panel-heading"><div><span class="overline">INVESTMENT SNAPSHOT</span><h2>Economics at a glance</h2><p>Assumptions and the economics of your system</p></div></div>
+            <div class="money-rows"><div><span>Initial investment</span><strong id="summaryCapex">—</strong></div><div><span>Annual solar energy</span><strong id="summaryGeneration">—</strong></div><div><span>Solar self-consumption</span><strong id="summarySelf">—</strong></div><div><span>Annual exports</span><strong id="summaryExports">—</strong></div><div><span>Lifetime ROI</span><strong id="summaryRoi">—</strong></div><div><span>Levelized cost (LCOE)</span><strong id="summaryLcoe">—</strong></div></div>
+            <div class="insight" id="insight">Update your inputs to explore the economics.</div>
+          </article>
+        </section>
+
+        <!-- ── 25-year financial outlook: chart, CSV export, table ──────── -->
+        <section class="visual-panel financial-panel step-2">
+          <div class="panel-heading"><div><span class="overline">25-YEAR FINANCIAL OUTLOOK</span><h2>Your investment over time</h2><p>Yearly net cash flow and cumulative discounted return</p></div><button type="button" class="button subtle" id="downloadCsv">↓ Export cashflow CSV</button></div>
+          <div class="chart-key"><span><i class="swatch c-annual"></i>Annual net cashflow</span><span><i class="swatch c-balance"></i>Cumulative discounted return</span></div>
+          <div id="cashChart" class="svg-chart" role="img" aria-label="25-year net cashflow and cumulative discounted project value"></div>
+          <details class="cash-detail">
+            <summary>View year-by-year cash flow <span>25 years</span></summary>
+            <div class="table-scroller"><table><thead><tr><th>Year</th><th>PV kWh</th><th>Energy savings</th><th>Export credit</th><th>Net cash flow</th><th>Discounted CF</th><th>Cumulative NPV</th></tr></thead><tbody id="cashTable"></tbody></table></div>
+          </details>
+        </section>
+
+        <!-- ── Model assumptions & legal notice ─────────────────────────── -->
+        <section class="assumptions step-2">
+          <h2>Model assumptions & decision guidance</h2>
+          <div class="assumptions-grid">
+            <p><strong>Tariff model:</strong> your bills are turned into kWh using the current home tariff (18 halala/kWh up to 6,000 kWh a month, 30 halala above, plus 15% VAT). Savings use the tariff from 1 January 2027: 21 and 33 halala plus VAT (0.2415 and 0.3795 SAR/kWh). Exported energy is credited at 0.07 SAR/kWh. The fixed monthly charge by breaker size does not change with solar, so it is left out. Actual bills and settlement rules may differ.</p>
+            <p><strong>Solar model:</strong> 8,760 hourly observations, Perez tilted-plane model, temperature correction, 3% shading loss, 0.95 DC factor, 0.88 system efficiency and inverter clipping at DC/AC 1.2.</p>
+            <p><strong>Financial model:</strong> 25-year horizon, 6.5% discount rate, 0.7% annual solar module degradation, and long-term lifecycle costs included in the net return. Tariffs and consumption are held constant in real terms.</p>
+            <p><strong>Load model:</strong> hourly demand is estimated from your monthly bills and typical summer/winter weekday and weekend curves; summer A/C is 75% of summer demand. Months you did not enter are estimated from your bills and your city's temperatures. Not a measured smart-meter curve.</p>
+          </div>
+          <p class="disclaimer"><strong>Legal notice:</strong> This calculator is an indicative decision-guidance tool, not an engineering design, investment guarantee, official utility quotation, tax opinion, or assurance of regulatory eligibility. Results depend on assumptions and historical observations. Obtain a site survey, shading assessment, structural and electrical design, current tariff confirmation, and approval from the relevant utility and qualified professionals before investment or interconnection.</p>
+        </section>
+
+        <!-- Footer (year is set by render()) -->
+        <footer class="site-footer"><span>© <span id="copyrightYear">2026</span> Roofwise · Saudi Rooftop Solar Feasibility</span><span>Private by design — all calculations run in your browser.</span></footer>
+
+      </div>
+    </div>
+  </main>
+</body>
+</html>
