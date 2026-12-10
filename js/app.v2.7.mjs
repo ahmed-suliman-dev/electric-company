@@ -912,7 +912,7 @@ function shareText(r) {
         `Saved per year: ${money(r.annualSaved)}`, `Pays for itself in: ${payback}`,
         `Profit after 25 years: ${money(r.npv)}`, 'Indicative estimate only.',
       ];
-  return rows.join('\n') + '\n' + location.origin + '/';
+  return rows.join('\n') + '\n' + new URL('./', location.href).href;
 }
 /** Copy the summary; the button briefly confirms. Falls back to a hidden textarea. */
 async function copySummary() {

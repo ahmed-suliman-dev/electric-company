@@ -251,13 +251,13 @@ function shareText() {
   return [
     x.shareTitle, `${x.cityLabel}: ${cityLabel(city.name, lang)}`, `${x.pay}: ${fmt(r.capex)} ${x.sar}`,
     `${x.save}: ${fmt(r.annualSaved)} ${x.sar}`, `${x.back_}: ${payback}`, `${x.profit}: ${fmt(r.npv)} ${x.sar}`,
-    location.origin + '/tour.html',
+    new URL('tour.html', location.href).href,
   ].join('\n');
 }
 /** Open the normal layout with the same city and the full year of bills (entered + estimated). */
 function detailsLink() {
   const bills = tour.year.monthly.map((k) => Math.round(paidBill(k)));
-  return `/index.html?city=${encodeURIComponent(tour.city)}&bills=${bills.join(',')}&goal=${tour.goal}`;
+  return `index.html?city=${encodeURIComponent(tour.city)}&bills=${bills.join(',')}&goal=${tour.goal}`;
 }
 
 // ─── Rendering & navigation ───────────────────────────────────────────────────
