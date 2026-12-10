@@ -42,6 +42,8 @@ let step = 1;
 let autoResult = null, autoCache = { key: '', orientation: null };
 /** Monthly kWh used by the engine: { monthly[12], estimated[12], count }. See derive(). */
 let derived = null;
+/** Set when opened from the 3D tour: jump to the results once they are ready. */
+let openResults = false;
 
 // ─── Language & units ─────────────────────────────────────────────────────────
 
@@ -289,7 +291,8 @@ function fieldValues() {
   $('totalLabel').textContent = withEst
     ? (ar ? 'فواتير السنة (مع التقدير)' : 'Yearly bills (incl. estimated)')
     : (ar ? 'مجموع فواتيرك' : 'Your bills in total');
-  $('annualConsumption').textContent = `${fmt(paid)} ${unit('sar')} · ${fmt(kwh)} ${unit('kwh')}`;
+  $('annualBills').textContent = `${fmt(paid)} ${unit('sar')}`;
+  $('annualConsumption').textContent = `${fmt(kwh)} ${unit('kwh')}`;
   document.querySelectorAll('#monthFields input').forEach((el, i) => {
     if (el.disabled) el.value = derived.estimated[i] ? Math.round(paidBill(derived.monthly[i])) : '';
     else if (document.activeElement !== el) el.value = Math.round(state.bills[i]);
@@ -378,6 +381,10 @@ function recalc() {
     ensureEnergySummary();
     fieldValues();
     render(n);
+    if (openResults) {
+      openResults = false;
+      goStep(2, false);
+    }
     setStatus(t('Analysis ready'), 'ready');
   } catch (e) {
     setStatus(
@@ -950,9 +957,26 @@ function downloadCashflow() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+/** Opened from the 3D tour (?city=…&bills=12 values&goal=…): load the same inputs. */
+function fromTour() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('city')) return;
+  if (CITIES.some((c) => c.id === q.get('city'))) state.city = q.get('city');
+  const bills = (q.get('bills') || '').split(',').map(Number);
+  if (bills.length === 12 && bills.every((v) => Number.isFinite(v) && v >= 0 && v <= MAX_BILL)) {
+    state.bills = bills;
+    state.monthCount = 12;
+  }
+  if (['budget', 'balanced', 'max'].includes(q.get('goal'))) state.goal = q.get('goal');
+  state.mode = 'auto';
+  openResults = true;
+  history.replaceState(null, '', location.pathname);
+}
+
 // ─── Start-up ─────────────────────────────────────────────────────────────────
 
 restore();
+fromTour();
 currentLang = browserLanguage();
 ensureEnergySummary();
 installTranslations();

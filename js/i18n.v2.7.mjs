@@ -133,8 +133,8 @@ const STATIC_AR = {
   'Cumulative NPV': 'صافي القيمة الحالية التراكمي',
   'Model assumptions & decision guidance': 'افتراضات النموذج وإرشادات اتخاذ القرار',
   'Tariff model:': 'تعرفة الكهرباء:',
-  'your bills are turned into kWh using the current home tariff (18 halala/kWh up to 6,000 kWh a month, 30 halala above, plus 15% VAT). Savings use the tariff from 1 January 2027: 21 and 33 halala plus VAT (0.2415 and 0.3795 SAR/kWh). Exported energy is credited at 0.07 SAR/kWh. The fixed monthly charge by breaker size does not change with solar, so it is left out. Actual bills and settlement rules may differ.':
-    'نحوّل فواتيرك إلى كيلوواط ساعة حسب التعرفة السكنية الحالية (18 هللة لكل ك.و.س حتى 6,000 ك.و.س شهرياً و30 هللة لما زاد، مع ضريبة 15%). ويُحسب التوفير على تعرفة 1 يناير 2027: ‏21 و33 هللة مع الضريبة (0.2415 و0.3795 ريال/ك.و.س). ويُحتسب التصدير بسعر 0.07 ريال/ك.و.س. والرسوم الشهرية الثابتة حسب سعة القاطع لا تتغير مع الطاقة الشمسية، لذلك لم تُحسب. وقد تختلف الفاتورة الفعلية وآلية التسوية.',
+  'your bills are turned into kWh using the home tariff from 1 January 2027: 21 halala/kWh up to 6,000 kWh a month and 33 halala above, plus 15% VAT (0.2415 and 0.3795 SAR/kWh). Savings use the same tariff. Exported energy is credited at 0.07 SAR/kWh. The fixed monthly charge by breaker size does not change with solar, so it is left out. Actual bills and settlement rules may differ.':
+    'نحوّل فواتيرك إلى كيلوواط ساعة حسب التعرفة السكنية من 1 يناير 2027: ‏21 هللة لكل ك.و.س حتى 6,000 ك.و.س شهرياً و33 هللة لما زاد، مع ضريبة 15% (0.2415 و0.3795 ريال/ك.و.س). ويُحسب التوفير على نفس التعرفة. ويُحتسب التصدير بسعر 0.07 ريال/ك.و.س. والرسوم الشهرية الثابتة حسب سعة القاطع لا تتغير مع الطاقة الشمسية، لذلك لم تُحسب. وقد تختلف الفاتورة الفعلية وآلية التسوية.',
   'Solar model:': 'النموذج الشمسي:',
   '8,760 hourly observations, Perez tilted-plane model, temperature correction, 3% shading loss, 0.95 DC factor, 0.88 system efficiency and inverter clipping at DC/AC 1.2.':
     '8,760 قراءة بالساعة، ونموذج بيريز للإشعاع على السطح المائل، وتصحيح درجة الحرارة، وفاقد تظليل 3%، ومعامل جانب مستمر 0.95، وكفاءة النظام 0.88، وقيد العاكس عند نسبة DC/AC تساوي 1.2.',
@@ -305,11 +305,18 @@ const extraAr = {
   '+ Add month': '+ إضافة شهر',
   '− Remove last month': '− حذف آخر شهر',
   'Your bills in total': 'مجموع فواتيرك',
+  'Your consumption': 'استهلاكك',
   'Enter what you paid on at least 3 bills, starting with January.':
     'اكتب المبلغ اللي دفعته في 3 فواتير على الأقل، بدءاً من يناير.',
   'Estimate the remaining months for me (recommended)': 'قدّر لي باقي الأشهر (مقترح)',
   'Share on WhatsApp': 'مشاركة عبر واتساب',
   'Copy summary': 'نسخ الملخص',
+  '3D tour': 'جولة ثلاثية الأبعاد',
+  'How would you like to see it?': 'كيف تحب تشوف الحساب؟',
+  'Easy, step by step, no technical words': 'سهلة، خطوة بخطوة، بدون كلام فني',
+  'Normal layout': 'الشكل العادي',
+  'All the numbers and details': 'كل الأرقام والتفاصيل',
+  'Choose how to view': 'اختر طريقة العرض',
 };
 Object.assign(AR, extraAr);
 

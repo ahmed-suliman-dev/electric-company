@@ -21,6 +21,8 @@
   Cache-Control: no-cache, no-store, must-revalidate
 /learn.html
   Cache-Control: no-cache, no-store, must-revalidate
+/tour.html
+  Cache-Control: no-cache, no-store, must-revalidate
 
 # Scripts and styles: always revalidate with the server
 /js/*

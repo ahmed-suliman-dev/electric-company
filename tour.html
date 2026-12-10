@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#102c38" />
+  <meta name="roofwise-build" content="2.7.0" />
+  <meta name="description" content="A simple 3D walk-through: see solar panels go on your roof and how much you save." />
+  <title>Roofwise | جولة ثلاثية الأبعاد</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/css/tour.v2.7.css" />
+  <script type="module" src="/js/tour.v2.7.mjs"></script>
+</head>
+<body class="tour-body">
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       3D SCENE (canvas is added by tour.v2.7.mjs) + floating labels
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="tour-scene" id="scene" aria-hidden="true"></div>
+  <div class="tour-tags" id="tags" aria-hidden="true"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       TOP BAR: brand, language, switch to the normal layout
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <header class="tour-top">
+    <a class="tour-brand" href="/tour.html"><span class="tour-brand-mark">☀</span>roofwise<span class="tour-dot">.</span></a>
+    <nav class="tour-nav">
+      <div class="tour-lang" role="group" aria-label="Language"><button type="button" id="langAr" lang="ar">العربية</button><button type="button" id="langEn" lang="en">English</button></div>
+      <a class="tour-link" id="normalLink" href="/index.html">الشكل العادي</a>
+    </nav>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       SIDE PANEL: one step at a time (filled by tour.v2.7.mjs)
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <aside class="tour-panel" id="panel" aria-live="polite">
+    <ol class="tour-progress" id="progress"></ol>
+    <div class="tour-step" id="stepBody"></div>
+    <div class="tour-actions"><button type="button" class="tour-btn ghost" id="backBtn"></button><button type="button" class="tour-btn" id="nextBtn"></button></div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       ALL CHARTS (opened from the result step, filled by tour-charts.v2.7.mjs)
+       ═══════════════════════════════════════════════════════════════════════ -->
+  <section class="tour-charts" id="chartsView" role="dialog" aria-modal="true" aria-labelledby="chartsTitle" hidden>
+    <header class="ch-head"><h2 id="chartsTitle"></h2><div class="ch-head-actions"><button type="button" class="ch-btn" id="chartsTable"></button><button type="button" class="ch-btn close" id="chartsClose"></button></div></header>
+    <div class="ch-scroll" id="chartsBody"></div>
+  </section>
+
+  <noscript><p class="tour-noscript">This tour needs JavaScript. Use the <a href="/index.html">normal layout</a>.</p></noscript>
+</body>
+</html>

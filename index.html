@@ -21,6 +21,7 @@
     <nav class="mast-actions">
       <div class="language-toggle" role="group" aria-label="Website language"><button type="button" id="langEn" class="active" lang="en" aria-pressed="true">English</button><button type="button" id="langAr" lang="ar" aria-pressed="false">العربية</button></div>
       <span class="pill green"><span class="pulse"></span> Local weather library</span>
+      <a class="button subtle learn-link" href="/tour.html"><span aria-hidden="true">✦</span> 3D tour</a>
       <a class="button subtle learn-link" href="/learn.html"><span aria-hidden="true">ⓘ</span> How it works</a>
       <button id="printBtn" class="button subtle" type="button"><span aria-hidden="true">↧</span> Download PDF</button>
     </nav>
@@ -59,6 +60,13 @@
       </div>
     </section>
 
+    <!-- Choice of layout: the guided 3D tour or this normal calculator -->
+    <section class="mode-choice" aria-label="Choose how to view">
+      <span class="mode-choice-title">How would you like to see it?</span>
+      <a class="mode-card" href="/tour.html"><span class="mode-icon" aria-hidden="true">✦</span><span><strong>3D tour</strong><small>Easy, step by step, no technical words</small></span></a>
+      <span class="mode-card active" aria-current="page"><span class="mode-icon" aria-hidden="true">▦</span><span><strong>Normal layout</strong><small>All the numbers and details</small></span></span>
+    </section>
+
     <!-- data-step="1" | "2" is switched by app.v2.7.mjs → goStep() -->
     <div class="workspace" id="workspace" data-step="1">
 
@@ -76,7 +84,7 @@
           <div class="month-actions"><button type="button" id="addMonth" class="micro-action">+ Add month</button><button type="button" id="removeMonth" class="micro-action">− Remove last month</button><span id="monthCountNote" class="month-count-note"></span></div>
           <label class="estimate-toggle" id="estimateRow"><input type="checkbox" id="estimateToggle" checked /><span>Estimate the remaining months for me (recommended)</span></label>
           <p class="sample-hint">Sample values are prefilled. Replace them with what you actually paid.</p>
-          <div class="usage-summary"><div><span id="totalLabel">Your bills in total</span><strong id="annualConsumption">—</strong></div><div><span>Estimated annual peak</span><strong id="annualPeak">—</strong></div></div>
+          <div class="usage-summary"><div><span id="totalLabel">Your bills in total</span><strong id="annualBills">—</strong></div><div><span>Your consumption</span><strong id="annualConsumption">—</strong></div><div><span>Estimated annual peak</span><strong id="annualPeak">—</strong></div></div>
           <div class="data-note"><span class="info-dot">i</span><span>Hourly demand follows the supplied summer/winter weekday and weekend curves. A/C is modeled as 75% of summer electricity use.</span></div>
         </section>
       </aside>
@@ -208,7 +216,7 @@
         <section class="assumptions step-2">
           <h2>Model assumptions & decision guidance</h2>
           <div class="assumptions-grid">
-            <p><strong>Tariff model:</strong> your bills are turned into kWh using the current home tariff (18 halala/kWh up to 6,000 kWh a month, 30 halala above, plus 15% VAT). Savings use the tariff from 1 January 2027: 21 and 33 halala plus VAT (0.2415 and 0.3795 SAR/kWh). Exported energy is credited at 0.07 SAR/kWh. The fixed monthly charge by breaker size does not change with solar, so it is left out. Actual bills and settlement rules may differ.</p>
+            <p><strong>Tariff model:</strong> your bills are turned into kWh using the home tariff from 1 January 2027: 21 halala/kWh up to 6,000 kWh a month and 33 halala above, plus 15% VAT (0.2415 and 0.3795 SAR/kWh). Savings use the same tariff. Exported energy is credited at 0.07 SAR/kWh. The fixed monthly charge by breaker size does not change with solar, so it is left out. Actual bills and settlement rules may differ.</p>
             <p><strong>Solar model:</strong> 8,760 hourly observations, Perez tilted-plane model, temperature correction, 3% shading loss, 0.95 DC factor, 0.88 system efficiency and inverter clipping at DC/AC 1.2.</p>
             <p><strong>Financial model:</strong> 25-year horizon, 6.5% discount rate, 0.7% annual solar module degradation, and long-term lifecycle costs included in the net return. Tariffs and consumption are held constant in real terms.</p>
             <p><strong>Load model:</strong> hourly demand is estimated from your monthly bills and typical summer/winter weekday and weekend curves; summer A/C is 75% of summer demand. Months you did not enter are estimated from your bills and your city's temperatures. Not a measured smart-meter curve.</p>

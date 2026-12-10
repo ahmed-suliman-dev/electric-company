@@ -10,19 +10,15 @@
 // ─── Model assumptions ────────────────────────────────────────────────────────
 
 /**
- * Saudi residential tariff (halala → SAR per kWh, before 15% VAT):
- *   billTier1Base / billTier2Base  tariff in force since 2018 (18 / 30 halala). Used to turn
- *                                  the bills the customer already paid back into kWh.
- *   tier1Base / tier2Base          tariff from 1 January 2027 (21 / 33 halala). Used for every
- *                                  saving from now on, because the system runs under it.
- * tier1 applies up to tierThreshold kWh per month, tier2 above it. Exports are credited at
+ * Saudi residential tariff from 1 January 2027: 21 / 33 halala per kWh + 15% VAT
+ * (≈ 0.24 / 0.38 SAR). The same tariff turns the customer's bills into kWh and values
+ * every saving. tier1 applies up to tierThreshold kWh per month, tier2 above it. Exports are credited at
  * exportPrice (SAR/kWh). The fixed monthly charge by breaker size does not change with
  * solar, so it is left out.
  */
 const VAT = 0.15;
 export const PARAMS = Object.freeze({
   vat: VAT, tierThreshold: 6000,
-  billTier1Base: 0.18, billTier2Base: 0.3, billTier1: 0.18 * (1 + VAT), billTier2: 0.3 * (1 + VAT),
   tier1Base: 0.21, tier2Base: 0.33, tier1: 0.21 * (1 + VAT), tier2: 0.33 * (1 + VAT),
   exportPrice: 0.07, discount: 0.065, years: 25,
   pvDegrade: 0.007, omFraction: 0.015, inverterReplacementYear: 12.5,
@@ -77,12 +73,12 @@ export function bill(kwh, t1 = PARAMS.tier1, t2 = PARAMS.tier2) {
   if (!Number.isFinite(kwh) || kwh < 0) throw Error('Invalid monthly energy consumption.');
   return Math.min(kwh, PARAMS.tierThreshold) * t1 + Math.max(0, kwh - PARAMS.tierThreshold) * t2;
 }
-/** What the customer paid for this kWh under the current (pre-2027) tariff. */
-export const paidBill = (kwh) => bill(kwh, PARAMS.billTier1, PARAMS.billTier2);
-/** The kWh behind a bill the customer paid (SAR incl. VAT, current tariff). Inverse of paidBill(). */
+/** The bill (SAR incl. VAT) for this kWh. */
+export const paidBill = (kwh) => bill(kwh);
+/** The kWh behind a bill the customer paid (SAR incl. VAT). Inverse of paidBill(). */
 export function kwhFromBill(sar) {
-  const v = Math.max(0, Number(sar) || 0), edge = PARAMS.tierThreshold * PARAMS.billTier1;
-  return v <= edge ? v / PARAMS.billTier1 : PARAMS.tierThreshold + (v - edge) / PARAMS.billTier2;
+  const v = Math.max(0, Number(sar) || 0), edge = PARAMS.tierThreshold * PARAMS.tier1;
+  return v <= edge ? v / PARAMS.tier1 : PARAMS.tierThreshold + (v - edge) / PARAMS.tier2;
 }
 
 // ─── Estimating months the customer did not enter ─────────────────────────────
@@ -103,11 +99,12 @@ const DEFAULT_AC_FACTOR = 1.5;
  * Daily use is modelled as base × (1 + k · heat), where heat = that month's cooling / REF_COOLING.
  *   - If the entered months span enough heat (some summer bills), base and k are fitted to them.
  *   - Otherwise (winter bills only) k = DEFAULT_AC_FACTOR and base is matched to the entered bills.
+ * `months` (optional) lists the entered month indexes when they are not simply Jan → monthCount.
  * Returns { monthly: 12 kWh values, estimated: 12 booleans }.
  */
-export function estimateMonths(monthly, monthCount, weather) {
+export function estimateMonths(monthly, monthCount, weather, months = null) {
   const heat = monthlyCooling(weather).map((v) => v / REF_COOLING);
-  const idx = Array.from({ length: monthCount }, (_, m) => m);
+  const idx = months || Array.from({ length: monthCount }, (_, m) => m);
   const perDay = idx.map((m) => Number(monthly[m]) / DAYS[m]), xs = idx.map((m) => heat[m]);
   let base = 0, k = DEFAULT_AC_FACTOR;
   const spread = Math.max(...xs) - Math.min(...xs);
@@ -123,7 +120,7 @@ export function estimateMonths(monthly, monthCount, weather) {
     const used = perDay.reduce((s, v) => s + v, 0), weight = xs.reduce((s, x) => s + 1 + k * x, 0);
     base = weight > 0 ? used / weight : 0;
   }
-  const estimated = Array.from({ length: 12 }, (_, m) => m >= monthCount);
+  const estimated = Array.from({ length: 12 }, (_, m) => !idx.includes(m));
   const out = Array.from({ length: 12 }, (_, m) =>
     estimated[m] ? Math.min(150000, base * (1 + k * heat[m]) * DAYS[m]) : Number(monthly[m]),
   );
